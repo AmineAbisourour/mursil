@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mursil — AI Employee for Business</title>
+  <meta name="description" content="Mursil puts an AI agent on your WhatsApp — answering customers, handling enquiries, keeping your business moving. Around the clock." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0D0C0A;
+      --cream: #EDE8DF;
+      --green: #25D366;
+      --muted-dark: #4A4540;
+      --muted: #8A837A;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-mono: 'DM Mono', 'Courier New', monospace;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--cream);
+      font-family: var(--font-mono);
+      font-weight: 300;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Grain texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.4;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
+
+    /* Vignette */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 40%, rgba(13, 12, 10, 0.75) 100%);
+    }
+
+    /* Decorative vertical text */
+    .vertical-text {
+      position: fixed;
+      right: -2px;
+      top: 50%;
+      transform: translateY(-50%) rotate(90deg);
+      transform-origin: center center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: 0.3em;
+      color: var(--muted-dark);
+      white-space: nowrap;
+      z-index: 3;
+      opacity: 0.5;
+      text-transform: uppercase;
+    }
+
+    /* Layout */
+    .wrapper {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: clamp(28px, 5vw, 52px) clamp(28px, 6vw, 72px);
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeUp 0.8s ease both;
+      animation-delay: 0s;
+    }
+
+    .wordmark {
+      font-family: var(--font-serif);
+      font-size: clamp(18px, 2.5vw, 22px);
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--green);
+      animation: pulse 2.4s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    /* Main */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 720px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 20px;
+      animation: fadeUp 0.8s ease both;
+      animation-delay: 0.2s;
+    }
+
+    .headline {
+      font-family: var(--font-serif);
+      font-size: clamp(52px, 9vw, 108px);
+      font-weight: 600;
+      line-height: 0.95;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+      margin-bottom: 32px;
+      animation: fadeUp 0.8s ease both;
+      animation-delay: 0.35s;
+    }
+
+    .headline em {
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .subtext {
+      font-family: var(--font-mono);
+      font-size: clamp(13px, 1.4vw, 15px);
+      font-weight: 300;
+      line-height: 1.75;
+      color: var(--muted);
+      max-width: 480px;
+      margin-bottom: 40px;
+      animation: fadeUp 0.8s ease both;
+      animation-delay: 0.5s;
+    }
+
+    /* Form */
+    .form-wrap {
+      animation: fadeUp 0.8s ease both;
+      animation-delay: 0.65s;
+    }
+
+    form {
+      display: flex;
+      gap: 0;
+      max-width: 480px;
+      margin-bottom: 14px;
+    }
+
+    .email-input {
+      flex: 1;
+      background: transparent;
+      border: 1px solid var(--muted-dark);
+      border-right: none;
+      color: var(--cream);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 300;
+      padding: 14px 18px;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      border-radius: 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .email-input::placeholder {
+      color: var(--muted-dark);
+    }
+
+    .email-input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 1px var(--green) inset, 0 0 18px rgba(37, 211, 102, 0.08);
+    }
+
+    .submit-btn {
+      background: transparent;
+      border: 1px solid var(--muted-dark);
+      color: var(--cream);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 14px 24px;
+      min-width: 160px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+      outline: none;
+      border-radius: 0;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .submit-btn:hover,
+    .submit-btn:focus {
+      background: var(--green);
+      border-color: var(--green);
+      color: #0D0C0A;
+    }
+
+    .form-hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: var(--muted-dark);
+    }
+
+    /* Success message */
+    .success-msg {
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--green);
+      letter-spacing: 0.06em;
+      padding: 14px 0;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    /* Footer */
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeUp 0.8s ease both;
+      animation-delay: 0.75s;
+    }
+
+    .footer-copy,
+    .footer-domain {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    /* Animation */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Mobile */
+    @media (max-width: 600px) {
+      html, body {
+        overflow: auto;
+      }
+
+      .wrapper {
+        height: auto;
+        min-height: 100vh;
+        padding: 28px 24px;
+      }
+
+      form {
+        flex-direction: column;
+      }
+
+      .email-input {
+        border-right: 1px solid var(--muted-dark);
+        border-bottom: none;
+      }
+
+      .email-input:focus {
+        border-color: var(--green);
+        border-right-color: var(--green);
+      }
+
+      .submit-btn {
+        border-top: none;
+        width: 100%;
+        text-align: center;
+      }
+
+      .vertical-text {
+        display: none;
+      }
+
+      main {
+        padding: 40px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <span class="vertical-text">Coming Soon — mursil.ai</span>
+
+  <div class="wrapper">
+    <header>
+      <span class="wordmark">Mursil</span>
+      <div class="status">
+        <span class="status-dot"></span>
+        In development
+      </div>
+    </header>
+
+    <main>
+      <p class="eyebrow">AI for business</p>
+      <h1 class="headline">
+        Hire your<br />
+        <em>AI Employee.</em>
+      </h1>
+      <p class="subtext">
+        Mursil puts an AI agent on your WhatsApp — answering customers,
+        handling enquiries, keeping your business moving. Around the clock.
+      </p>
+
+      <div class="form-wrap">
+        <form id="waitlist-form" novalidate>
+          <input
+            class="email-input"
+            type="email"
+            id="email"
+            name="email"
+            placeholder="your@email.com"
+            autocomplete="email"
+            required
+          />
+          <button class="submit-btn" type="submit">Join waitlist</button>
+        </form>
+        <div class="success-msg" id="success-msg">
+          &#8627; You're on the list. We'll be in touch.
+        </div>
+        <p class="form-hint" id="form-hint">Be among the first businesses to get access.</p>
+      </div>
+    </main>
+
+    <footer>
+      <span class="footer-copy">&#169; 2025 Mursil</span>
+      <span class="footer-domain">mursil.ai</span>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById('waitlist-form');
+    const hint = document.getElementById('form-hint');
+    const success = document.getElementById('success-msg');
+
+    const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwbLSfv4ODmIMKq_8bcq5io4eOy7LWY0NXvqIpl_uCDWzkbbQ-8d0iAs7WCJrcuvRVlFQ/exec';
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
+
+      const btn = form.querySelector('.submit-btn');
+      btn.textContent = '...';
+      btn.disabled = true;
+
+      const showSuccess = () => {
+        form.style.display = 'none';
+        hint.style.display = 'none';
+        success.style.display = 'block';
+      };
+
+      // Fallback: show success after 4s in case fetch hangs (CORS redirect)
+      const timeout = setTimeout(showSuccess, 4000);
+
+      fetch(SHEET_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: JSON.stringify({ email }),
+      })
+        .catch(() => {})
+        .finally(() => {
+          clearTimeout(timeout);
+          showSuccess();
+        });
+    });
+  </script>
+</body>
+</html>
